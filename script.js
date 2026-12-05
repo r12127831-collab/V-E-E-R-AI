@@ -5,7 +5,7 @@ const sendBtn = document.getElementById("sendBtn");
 const newChat = document.getElementById("newChat");
 
 // Backend URL deployment પછી અહીં મૂકવો
-const API_URL = "YOUR_BACKEND_URL/chat";
+const API_URL = "https://v-e-e-r-ai-1.onrender.com/chat";
 
 let history = [];
 
