@@ -6,34 +6,49 @@ from google import genai
 
 app = Flask(__name__)
 
-CORS(app, resources={
-    r"/chat": {
-        "origins": [
-            "https://r12127831-collab.github.io"
-        ]
+# CORS configuration
+CORS(
+    app,
+    resources={
+        r"/chat": {
+            "origins": ["https://r12127831-collab.github.io"],
+            "methods": ["POST", "OPTIONS"],
+            "allow_headers": ["Content-Type"]
+        }
     }
-})
+)
 
+# Gemini API
 api_key = os.environ.get("GEMINI_API_KEY")
-
 client = genai.Client(api_key=api_key) if api_key else None
+
+
+@app.route("/")
+def home():
+    return "VEER AI Backend is Running!"
+
 
 @app.route("/chat", methods=["POST"])
 def chat():
 
-    if not client:
-        return jsonify({"error": "AI configuration missing"}), 500
+    if client is None:
+        return jsonify({
+            "error": "GEMINI_API_KEY is missing"
+        }), 500
 
     data = request.get_json(silent=True) or {}
 
-    message = data.get("message", "").strip()
-    history = data.get("history", [])
+    message = data.get("message", "")
 
-    if not message:
+    if not isinstance(message, str) or not message.strip():
         return jsonify({"error": "Message is required"}), 400
+
+    message = message.strip()
 
     if len(message) > 4000:
         return jsonify({"error": "Message too long"}), 400
+
+    history = data.get("history", [])
 
     if not isinstance(history, list):
         return jsonify({"error": "Invalid history"}), 400
@@ -48,10 +63,11 @@ def chat():
         text = item.get("text", "")
 
         if role in ["user", "model"] and isinstance(text, str):
-            contents.append({
-                "role": role,
-                "parts": [{"text": text[:4000]}]
-            })
+            if text.strip():
+                contents.append({
+                    "role": role,
+                    "parts": [{"text": text[:4000]}]
+                })
 
     contents.append({
         "role": "user",
@@ -65,22 +81,28 @@ def chat():
             config={
                 "system_instruction":
                 "You are VEER AI, a helpful multilingual AI assistant. "
-                "Answer clearly and politely. Support Gujarati, Hindi and English."
+                "Answer in Gujarati, Hindi or English according "
+                "to the user's language."
             }
         )
 
-        return jsonify({"reply": response.text or "No response received."})
+        answer = response.text
+
+        if not answer:
+            answer = "Please try asking again."
+
+        return jsonify({"reply": answer})
 
     except Exception:
-        app.logger.exception("AI request failed")
-        return jsonify({"error": "AI service temporarily unavailable"}), 500
+        app.logger.exception("Gemini API Error")
 
-
-@app.route("/")
-def home():
-    return "VEER AI Backend is Running!"
+        return jsonify({
+            "error": "Gemini service failed. Check Render logs."
+        }), 500
 
 
 if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=5000)
-  
+    app.run(
+        host="0.0.0.0",
+        port=int(os.environ.get("PORT", 5000))
+    )
