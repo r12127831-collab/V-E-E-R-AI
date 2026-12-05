@@ -58,10 +58,12 @@ async function sendMessage() {
       { role: "model", text: data.reply }
     );
 
-  } catch (error) {
-    loading.textContent =
-      "Connection error! Please check your backend.";
-    console.error(error);
+  } 
+catch (error) {
+  loading.textContent = "ERROR: " + error.message;
+  console.error("VEER AI Error:", error);
+}
+
   }
 
   sendBtn.disabled = false;
