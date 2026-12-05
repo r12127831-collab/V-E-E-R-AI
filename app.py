@@ -6,10 +6,12 @@ from google import genai
 
 app = Flask(__name__)
 
-frontend = os.environ.get("FRONTEND_ORIGIN", "")
-
 CORS(app, resources={
-    r"/chat": {"origins": [frontend]}
+    r"/chat": {
+        "origins": [
+            "https://r12127831-collab.github.io"
+        ]
+    }
 })
 
 api_key = os.environ.get("GEMINI_API_KEY")
