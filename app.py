@@ -20,6 +20,13 @@ CORS(
 
 # Gemini API
 api_key = os.environ.get("GEMINI_API_KEY")
+@app.route("/health")
+def health():
+    key = os.environ.get("GEMINI_API_KEY", "")
+    return jsonify({
+        "backend": "VEER AI",
+        "api_key_configured": bool(key.strip())
+    })
 client = genai.Client(api_key=api_key) if api_key else None
 
 
