@@ -4,8 +4,6 @@ const messageInput = document.getElementById("message");
 const sendBtn = document.getElementById("sendBtn");
 const newChat = document.getElementById("newChat");
 
-// Backend URL deployment પછી અહીં મૂકવો
-
 const API_URL = "https://v-e-e-r-ai.onrender.com/chat";
 
 let history = [];
@@ -21,9 +19,13 @@ function addMessage(text, sender) {
 async function sendMessage() {
   const message = messageInput.value.trim();
 
-  if (!message) return;
+  if (!message) {
+    alert("Please type a message!");
+    return;
+  }
 
   messageInput.value = "";
+
   addMessage(message, "user");
 
   const loading = document.createElement("div");
@@ -45,11 +47,11 @@ async function sendMessage() {
       })
     });
 
-    if (!response.ok) {
-      throw new Error("Server error: " + response.status);
-    }
-
     const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || "Server error");
+    }
 
     loading.textContent = data.reply;
 
@@ -58,12 +60,9 @@ async function sendMessage() {
       { role: "model", text: data.reply }
     );
 
-  } 
-catch (error) {
-  loading.textContent = "ERROR: " + error.message;
-  console.error("VEER AI Error:", error);
-}
-
+  } catch (error) {
+    loading.textContent = "Error: " + error.message;
+    console.error(error);
   }
 
   sendBtn.disabled = false;
@@ -87,5 +86,3 @@ newChat.addEventListener("click", function() {
     </div>
   `;
 });
-
-
